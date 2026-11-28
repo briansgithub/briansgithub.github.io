@@ -1,9 +1,12 @@
 ---
+import ProtectedExternalLink from './ProtectedExternalLink.astro';
+
 interface Action {
 	label: string;
 	href: string;
 	download?: boolean;
 	variant?: 'primary' | 'secondary';
+	protected?: boolean;
 }
 
 interface Props {
@@ -12,19 +15,38 @@ interface Props {
 }
 
 const { actions, label = 'Actions' } = Astro.props;
+const isExternal = (href: string) => /^https?:\/\//i.test(href);
 ---
 
 <nav class="action-links" aria-label={label}>
 	{
-		actions.map((action) => (
-			<a
-				class:list={['action-links__link', `action-links__link--${action.variant ?? 'secondary'}`]}
-				href={action.href}
-				download={action.download}
-			>
-				{action.label}
-			</a>
-		))
+		actions.map((action) => {
+			const classes = [
+				'action-links__link',
+				`action-links__link--${action.variant ?? 'secondary'}`,
+			];
+			if (action.protected) {
+				return (
+					<ProtectedExternalLink
+						class={classes.join(' ')}
+						href={action.href}
+						ariaLabel={`${action.label} (opens external link)`}
+					>
+						{action.label}
+					</ProtectedExternalLink>
+				);
+			}
+			return (
+				<a
+					class:list={classes}
+					href={action.href}
+					download={action.download}
+					rel={isExternal(action.href) ? 'noopener noreferrer nofollow' : undefined}
+				>
+					{action.label}
+				</a>
+			);
+		})
 	}
 </nav>
 
@@ -44,9 +66,13 @@ const { actions, label = 'Actions' } = Astro.props;
 		padding: 0.65rem 1rem;
 		border: 1px solid var(--line-strong);
 		border-radius: var(--radius);
+		background: transparent;
+		color: inherit;
+		font-family: inherit;
 		font-size: 0.82rem;
 		font-weight: 500;
 		text-decoration: none;
+		cursor: pointer;
 	}
 
 	.action-links__link--primary {

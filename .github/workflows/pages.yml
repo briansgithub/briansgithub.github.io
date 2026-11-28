@@ -93,7 +93,7 @@ jobs:
         shell: bash
         run: |
           base_url="${PAGE_URL%/}"
-          for path in / /robots.txt /rss.xml /sitemap-index.xml; do
+          for path in / /robots.txt /apps/acquiring/privacy/; do
             echo "Checking ${base_url}${path}"
             curl --fail --location --silent --show-error \
               --retry 8 --retry-all-errors --retry-delay 5 \

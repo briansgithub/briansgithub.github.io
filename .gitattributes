@@ -19,6 +19,7 @@
 
 # Do not perform line-ending conversion on binary assets.
 *.avif binary
+*.enc binary
 *.gif binary
 *.ico binary
 *.jpeg binary

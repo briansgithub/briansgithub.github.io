@@ -1,0 +1,36 @@
+---
+import { encodeProtectedPayload, obfuscateDisplayFallback } from '../utils/obfuscate';
+
+interface Props {
+	email: string;
+	label?: string;
+	ariaLabel?: string;
+	title?: string;
+	class?: string;
+	inline?: boolean;
+	noscriptFallback?: boolean;
+}
+
+const {
+	email,
+	label = 'Email',
+	ariaLabel,
+	title = 'Contact email',
+	class: className,
+	inline = false,
+	noscriptFallback = false,
+} = Astro.props;
+
+const payload = encodeProtectedPayload(email);
+const fallbackText = obfuscateDisplayFallback(email);
+---
+
+<button
+	type="button"
+	class:list={['protected-trigger', { 'protected-trigger--inline': inline }, className]}
+	data-contact-payload={payload}
+	data-contact-title={title}
+	aria-label={ariaLabel}
+>
+	<slot>{label}</slot>
+</button>{noscriptFallback && <noscript> ({fallbackText})</noscript>}
