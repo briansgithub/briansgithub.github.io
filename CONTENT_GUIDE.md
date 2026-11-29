@@ -32,7 +32,7 @@ src/content/
   pages/          About copy plus Home and Résumé writing worksheets
 ```
 
-The live site-wide identity fields are in `src/data/site.ts`, and the structured résumé displayed by the site is in `src/data/resume.ts`. The Home and Résumé Markdown files are safe worksheets for developing that copy; `pages/about.md` is rendered directly as the `/` homepage, with `/about/` redirecting there.
+The live site-wide identity fields are in `src/data/site.ts`. Plaintext résumé copy (`resume.json`) and PDF (`brian-ellsworth-resume.pdf`) live locally in Git-ignored `src/content/_drafts/resume/` and are encrypted into committed ciphertext (`src/data/resume.vault.json` and `public/files/resume-pdf.enc`) by running `npm run resume:seal`. The Home and Résumé Markdown files are safe worksheets for developing that copy; `pages/about.md` is rendered directly as the `/` homepage, with `/about/` redirecting there.
 
 Use lowercase kebab-case filenames, such as `measuring-oscillator-drift.md`. The filename becomes the stable content ID and usually the URL slug. Do not rename a published file without also arranging a redirect.
 
@@ -324,9 +324,9 @@ Also keep these out of public content:
 
 ## 9. Identity data and remaining launch placeholders
 
-Site-wide identity is no longer placeholder material. [`src/data/site.ts`](src/data/site.ts) holds the real name, title, tagline, short and long biography, public email, and the GitHub, LinkedIn, and Instagram profiles. [`src/data/resume.ts`](src/data/resume.ts) holds the real résumé. Treat both as live personal information: correct them from material the site's owner supplies, and never invent employment, institutions, dates, credentials, or skills to fill a gap.
+Site-wide identity is no longer placeholder material. [`src/data/site.ts`](src/data/site.ts) holds the real name, title, tagline, short and long biography, public email, and the GitHub, LinkedIn, and Instagram profiles (rendered through click-gated components rather than static `mailto:` or `rel="me"` HTML). Plaintext résumé data lives in Git-ignored `src/content/_drafts/resume/` and is encrypted into `src/data/resume.vault.json` and `public/files/resume-pdf.enc` via `npm run resume:seal` ([`src/data/resume.ts`](src/data/resume.ts) exports the vault). Treat both as live personal information: correct them from material the site's owner supplies, and never invent employment, institutions, dates, credentials, or skills to fill a gap.
 
-`pages/home.md` and `pages/resume.md` are writing worksheets that render nowhere. Editing them does not change the site — approved copy must be transferred into `src/data/site.ts` or `src/data/resume.ts`. `pages/about.md` is the exception and renders directly as the `/` homepage; `/about/` is retained as a redirect.
+`pages/home.md` and `pages/resume.md` are writing worksheets that render nowhere. Editing them does not change the site — approved copy must be transferred into `src/data/site.ts` or `src/content/_drafts/resume/resume.json` (followed by `npm run resume:seal`). `pages/about.md` is the exception and renders directly as the `/` homepage; `/about/` is retained as a redirect.
 
 To find what still carries scaffold material, search rather than trusting a list in this document:
 
@@ -337,7 +337,7 @@ Select-String -Path src/content -Pattern "\[PLACEHOLDER\]" -Recurse
 
 Entries under `_templates/` are supposed to match; they are Obsidian templates, not an Astro collection.
 
-`site.preview` in `src/data/site.ts` is `false`. Placeholder entries are hidden from lists, detail routes, tags, RSS, and the sitemap, and pages are eligible for indexing unless an individual entry is still marked placeholder. Re-enable preview only if scaffold content needs to be reviewed on the live site again.
+`site.preview` in `src/data/site.ts` is `false`. Placeholder entries are hidden from lists, detail routes, and tags. All pages emit unconditional `noindex`/`noai` crawler directives, and sitemap/RSS generation is disabled. Re-enable preview only if scaffold content needs to be reviewed on the live site again.
 
 Replace remaining placeholders deliberately rather than deleting them all at once; they collectively exercise the site's major content layouts, and an emptied collection can hide a broken listing page.
 

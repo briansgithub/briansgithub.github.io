@@ -38,7 +38,7 @@ against it forever, even if the next commit deletes it. Treat every binary that
 enters a commit as permanent. Git LFS is deliberately unused because GitHub Pages
 does not serve LFS-backed assets.
 
-Per-file limits: source images 2 MiB, dist images 1 MiB, PDFs 3 MiB, STL models
+Per-file limits: source images 2 MiB, dist images 1 MiB, PDFs and `.enc` vaults 3 MiB, STL models
 5 MiB, HTML 250 KB, CSS/JS 300 KB, any other file 5 MiB.
 
 The three.js print viewer holds a **named exemption** (768 KB) recorded with its
@@ -92,13 +92,19 @@ Schema rules that are easy to violate:
 
 Visibility is decided by [`src/utils/visibility.ts`](src/utils/visibility.ts):
 a draft is never visible, and a placeholder is visible only while `site.preview`
-is `true`. `site.preview` is currently `false`: placeholder entries are hidden,
-and pages are eligible for indexing unless an individual entry is still marked
-placeholder.
+is `true`. `site.preview` is currently `false`: placeholder entries are hidden.
+All pages emit unconditional `noindex, nofollow, noarchive, nosnippet, noai`
+directives and `Referrer-Policy: no-referrer`, sitemap and RSS generation are
+disabled, email and external profile/GitHub links are interaction-gated, and
+`/resume/` decrypts an AES-256-GCM vault (`src/data/resume.vault.json` and
+`public/files/resume-pdf.enc`) locally in the browser using an access code or
+`#code` URL fragment.
 
-Live identity and résumé data are TypeScript, not Markdown:
-[`src/data/site.ts`](src/data/site.ts) and
-[`src/data/resume.ts`](src/data/resume.ts). Primary nav is About, Projects, Apps, and Résumé. Blog
+Live identity data is TypeScript in [`src/data/site.ts`](src/data/site.ts).
+Plaintext résumé data (`resume.json`) and the unencrypted PDF live locally in
+Git-ignored `src/content/_drafts/resume/` and are encrypted into committed
+ciphertext via `npm run resume:seal` (`src/data/resume.ts` exports the sealed
+vault types and data). Primary nav is About, Projects, Apps, and Résumé. Blog
 and Collections stay commented out of `navigation` so they can be
 edited at their URLs without appearing in the public header. The Markdown files
 `src/content/pages/home.md` and `resume.md` are writing worksheets that render
@@ -133,6 +139,7 @@ The low-level Node helpers never run Git, never commit, and never push:
 | `npm run content:list`    | List files still marked `draft: true`                                                      |
 | `npm run content:publish` | Validate one file and flip it to published                                                 |
 | `npm run media:import`    | Convert one image into a safe web master                                                   |
+| `npm run resume:seal`     | Encrypt local `_drafts/resume/` JSON + PDF into `resume.vault.json` and `resume-pdf.enc`   |
 
 The only commit/push orchestrator is **Review and Publish** in the sibling
 `personal-website-authoring-tools` checkout. Website shortcuts are shims into that workflow. It
@@ -185,8 +192,8 @@ budget, and source links. Hooks are a fast safety net and are bypassable, so
 [`.github/workflows/pages.yml`](.github/workflows/pages.yml) repeats every check
 on pull requests and on `main`. CI checks out with `fetch-depth: 0` because the
 history budget needs full history, and a post-deploy smoke test requests `/`,
-`/robots.txt`, `/rss.xml`, and `/sitemap-index.xml` — so breaking the feed or the
-sitemap fails the pipeline after deployment.
+`/robots.txt`, and `/apps/acquiring/privacy/` (keeping app-store compliance
+verified while sitemap/RSS remain disabled and `/resume/` stays gated).
 
 ## Keeping this file honest
 

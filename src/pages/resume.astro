@@ -1,209 +1,412 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PageIntro from '../components/PageIntro.astro';
-import ActionLinks from '../components/ActionLinks.astro';
-import { resume } from '../data/resume';
+import ProtectedContact from '../components/ProtectedContact.astro';
+import ProtectedExternalLink from '../components/ProtectedExternalLink.astro';
+import { resumePlaceholder, resumeVault } from '../data/resume';
 import { site } from '../data/site';
+
+const serializedVault = JSON.stringify(resumeVault).replaceAll('<', '\\u003c');
 ---
 
 <BaseLayout
 	title="Résumé"
-	description="Experience, education, and technical practice."
-	placeholder={resume.placeholder}
+	description="Access-code-protected résumé and downloadable PDF."
+	placeholder={resumePlaceholder}
 >
 	<div class="shell resume-shell">
-		<PageIntro
-			eyebrow="Curriculum vitae"
-			title="Résumé"
-			description={resume.summary}
-			placeholder={resume.placeholder}
-		/>
-		<div class="resume-actions">
-			<ActionLinks
-				label="Résumé links"
-				actions={[
+		<PageIntro eyebrow="Curriculum vitae" title="Résumé" placeholder={resumePlaceholder} />
+
+		<section id="resume-gate" class="resume-gate" aria-labelledby="resume-gate-heading">
+			<div class="resume-gate__card">
+				<h2 id="resume-gate-heading">Access code required</h2>
+				<p class="resume-gate__copy">
+					This résumé and PDF are encrypted against automated scraping. If you received a direct
+					link with an access code, it unlocks automatically; otherwise enter the code below.
+				</p>
+				<form id="resume-gate-form" class="resume-gate__form" autocomplete="off">
+					<label class="resume-gate__label" for="resume-access-code">Access code</label>
+					<div class="resume-gate__input-row">
+						<input
+							id="resume-access-code"
+							class="resume-gate__input"
+							type="password"
+							name="code"
+							required
+							spellcheck="false"
+							autocomplete="off"
+							placeholder="Enter access code"
+						/>
+						<button
+							id="resume-code-toggle"
+							class="resume-gate__toggle"
+							type="button"
+							aria-pressed="false"
+						>
+							Show
+						</button>
+					</div>
+					<div class="resume-gate__actions">
+						<button id="resume-unlock-submit" class="resume-gate__submit" type="submit">
+							Unlock résumé
+						</button>
+					</div>
+					<p id="resume-gate-error" class="resume-gate__error" role="alert" aria-live="assertive">
+					</p>
+				</form>
+				<p class="resume-gate__help">
+					Need an access code? Reach out via
+					<ProtectedContact
+						email={site.email}
+						label="email"
+						title="Request résumé access code"
+						inline
+					/>
 					{
-						label: 'Download PDF',
-						href: '/files/brian-ellsworth-resume.pdf',
-						download: true,
-						variant: 'primary',
-					},
-					{ label: 'Email', href: `mailto:${site.email}` },
-					{ label: 'GitHub', href: site.github },
-					{ label: 'LinkedIn', href: site.linkedin },
-				]}
-			/>
-		</div>
-		<section class="resume-section" aria-labelledby="experience-heading">
-			<h2 id="experience-heading">Experience</h2>
-			<div>
-				{
-					resume.experience.map((item) => (
-						<article class="resume-item">
-							<header>
-								<>
-									<h3>{item.role}</h3>
-									<p>{item.organization}</p>
-									<span>
-										{item.period} · {item.location}
-									</span>
-								</>
-							</header>
-							<ul>
-								{item.highlights.map((highlight) => (
-									<li>{highlight}</li>
-								))}
-							</ul>
-						</article>
-					))
-				}
-			</div>
-		</section>
-		<section class="resume-section" aria-labelledby="projects-heading">
-			<h2 id="projects-heading">Selected projects</h2>
-			<div>
-				{
-					resume.projects.map((item) => (
-						<article class="resume-item">
-							<header>
-								<>
-									<h3>
-										{'href' in item && item.href ? <a href={item.href}>{item.name}</a> : item.name}
-									</h3>
-									<p>{item.summary}</p>
-									<span>{item.period}</span>
-								</>
-							</header>
-							<ul>
-								{item.highlights.map((highlight) => (
-									<li>{highlight}</li>
-								))}
-							</ul>
-						</article>
-					))
-				}
-			</div>
-		</section>
-		<section class="resume-section" aria-labelledby="education-heading">
-			<h2 id="education-heading">Education</h2>
-			<div>
-				{
-					resume.education.map((item) => (
-						<article class="resume-item">
-							<header>
-								<>
-									<h3>{item.credential}</h3>
-									<p>{item.institution}</p>
-									<span>{item.period}</span>
-								</>
-							</header>
-							{item.details && <p>{item.details}</p>}
-						</article>
-					))
-				}
-			</div>
-		</section>
-		<section class="resume-section" aria-labelledby="skills-heading">
-			<h2 id="skills-heading">Technical practice</h2>
-			<div class="skill-grid">
-				{
-					resume.skills.map((group) => (
-						<article>
+						site.linkedin && (
 							<>
-								<h3>{group.category}</h3>
-								<p>{group.items.join(' · ')}</p>
+								{' or '}
+								<ProtectedExternalLink
+									href={site.linkedin}
+									class="protected-trigger--inline"
+									ariaLabel="LinkedIn (opens external link)"
+								>
+									LinkedIn
+								</ProtectedExternalLink>
 							</>
-						</article>
-					))
-				}
+						)
+					}.
+				</p>
+				<noscript>
+					<p class="resume-gate__error">
+						JavaScript (Web Crypto) is required to decrypt the résumé locally in your browser.
+					</p>
+				</noscript>
 			</div>
 		</section>
+
+		<div id="resume-unlocked" class="resume-unlocked" hidden></div>
+		<script id="resume-vault-data" type="application/json" is:inline set:html={serializedVault} />
 	</div>
 </BaseLayout>
+
+<script>
+	import '../scripts/resume-vault';
+</script>
 
 <style>
 	.resume-shell {
 		padding-bottom: clamp(4rem, 9vw, 8rem);
 	}
-	.resume-actions {
+
+	.resume-gate {
+		padding-top: clamp(2.5rem, 6vw, 4.5rem);
+	}
+
+	.resume-gate__card {
+		max-width: 34rem;
+		padding: clamp(1.5rem, 4vw, 2.5rem);
+		border: 1px solid var(--line-strong);
+		border-radius: var(--radius);
+		background: var(--surface-raised);
+	}
+
+	.resume-gate__card h2 {
+		margin: 0;
+		font-size: 1.35rem;
+	}
+
+	.resume-gate__copy {
+		margin: 0.9rem 0 0;
+		color: var(--ink-soft);
+		font-size: 0.95rem;
+		line-height: 1.6;
+	}
+
+	.resume-gate__form {
+		margin-top: 1.75rem;
+	}
+
+	.resume-gate__label {
+		display: block;
+		margin-bottom: 0.5rem;
+		color: var(--ink-soft);
+		font-family: var(--mono);
+		font-size: 0.72rem;
+		letter-spacing: 0.05em;
+		text-transform: uppercase;
+	}
+
+	.resume-gate__input-row {
 		display: flex;
-		justify-content: flex-end;
+		gap: 0.5rem;
+	}
+
+	.resume-gate__input {
+		flex: 1 1 auto;
+		min-width: 0;
+		min-height: 2.75rem;
+		padding: 0.65rem 0.85rem;
+		border: 1px solid var(--line-strong);
+		border-radius: var(--radius);
+		background: var(--surface-inset);
+		color: var(--ink);
+		font-family: var(--mono);
+		font-size: 0.92rem;
+	}
+
+	.resume-gate__toggle,
+	.resume-gate__submit {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		min-height: 2.75rem;
+		padding: 0.65rem 1rem;
+		border-radius: var(--radius);
+		font-family: inherit;
+		font-size: 0.84rem;
+		font-weight: 500;
+		cursor: pointer;
+	}
+
+	.resume-gate__toggle {
+		border: 1px solid var(--line-strong);
+		background: transparent;
+		color: var(--ink-soft);
+	}
+
+	.resume-gate__toggle:hover {
+		border-color: var(--accent-soft);
+		color: var(--ink);
+	}
+
+	.resume-gate__actions {
+		margin-top: 1rem;
+	}
+
+	.resume-gate__submit {
+		border: 1px solid var(--accent);
+		background: var(--accent);
+		color: var(--surface);
+	}
+
+	.resume-gate__submit:hover:not(:disabled) {
+		border-color: var(--accent-soft);
+		background: var(--accent-soft);
+	}
+
+	.resume-gate__submit:disabled {
+		opacity: 0.65;
+		cursor: wait;
+	}
+
+	.resume-gate__error {
+		min-height: 1.25rem;
+		margin: 0.9rem 0 0;
+		color: #f87171;
+		font-size: 0.86rem;
+	}
+
+	.resume-gate__help {
+		margin: 1.5rem 0 0;
+		padding-top: 1.25rem;
+		border-top: 1px solid var(--line);
+		color: var(--ink-soft);
+		font-size: 0.86rem;
+	}
+
+	.resume-unlocked :global(.resume-unlocked__summary) {
+		margin-top: 2rem;
+	}
+
+	.resume-unlocked :global(.resume-actions) {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-end;
+		gap: 0.5rem;
 		padding: 1.25rem 0 1.5rem;
 		border-bottom: 1px solid var(--line);
 	}
-	.resume-actions :global(.action-links) {
+
+	.resume-unlocked :global(.action-links) {
+		display: flex;
+		flex-wrap: wrap;
 		justify-content: flex-end;
+		gap: 0.75rem;
 		margin-top: 0;
 	}
-	.resume-section {
+
+	.resume-unlocked :global(.action-links__link) {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		min-height: 2.75rem;
+		padding: 0.65rem 1rem;
+		border: 1px solid var(--line-strong);
+		border-radius: var(--radius);
+		background: transparent;
+		color: inherit;
+		font-family: inherit;
+		font-size: 0.82rem;
+		font-weight: 500;
+		text-decoration: none;
+		cursor: pointer;
+	}
+
+	.resume-unlocked :global(.action-links__link--primary) {
+		border-color: var(--accent);
+		background: var(--accent);
+		color: var(--surface);
+	}
+
+	.resume-unlocked :global(.action-links__link--primary:hover:not(:disabled)) {
+		border-color: var(--accent-soft);
+		background: var(--accent-soft);
+	}
+
+	.resume-unlocked :global(.action-links__link--secondary:hover) {
+		border-color: var(--accent-soft);
+	}
+
+	.resume-unlocked :global(.resume-actions__status) {
+		min-height: 1.15rem;
+		margin: 0;
+		color: var(--accent-soft);
+		font-size: 0.8rem;
+	}
+
+	.resume-unlocked :global(.resume-print-contact) {
+		display: none;
+	}
+
+	.resume-unlocked :global(.resume-section) {
 		display: grid;
 		grid-template-columns: minmax(10rem, 0.35fr) minmax(0, 1fr);
 		gap: 2rem 5rem;
 		padding-block: 3.5rem;
 		border-bottom: 1px solid var(--line);
 	}
-	.resume-section > h2 {
+
+	.resume-unlocked :global(.resume-section > h2) {
 		margin: 0;
 		font-size: 1.15rem;
 	}
-	.resume-item + .resume-item {
+
+	.resume-unlocked :global(.resume-item + .resume-item) {
 		margin-top: 3rem;
 		padding-top: 3rem;
 		border-top: 1px solid var(--line);
 	}
-	.resume-item header {
+
+	.resume-unlocked :global(.resume-item header) {
 		display: grid;
 		grid-template-columns: 1fr auto;
 		gap: 0.2rem 1.5rem;
 	}
-	.resume-item h3,
-	.skill-grid h3 {
+
+	.resume-unlocked :global(.resume-item h3),
+	.resume-unlocked :global(.skill-grid h3) {
 		margin: 0;
 		font-family: var(--sans);
 		font-size: 1.2rem;
 		font-weight: 500;
 	}
-	.resume-item header p,
-	.resume-item header span {
+
+	.resume-unlocked :global(.resume-item header p),
+	.resume-unlocked :global(.resume-item header span) {
 		margin: 0;
 		color: var(--ink-soft);
 		font-size: 0.82rem;
 	}
-	.resume-item header span {
+
+	.resume-unlocked :global(.resume-item header span) {
 		grid-column: 2;
 		grid-row: 1 / span 2;
 		text-align: right;
 	}
-	.skill-grid {
+
+	.resume-unlocked :global(.skill-grid) {
 		display: grid;
 		grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
 		border-top: 1px solid var(--line);
 		border-left: 1px solid var(--line);
 	}
-	.skill-grid article {
+
+	.resume-unlocked :global(.skill-grid article) {
 		padding: 1.25rem;
 		border-right: 1px solid var(--line);
 		border-bottom: 1px solid var(--line);
 	}
-	.skill-grid p {
+
+	.resume-unlocked :global(.skill-grid p) {
 		margin-bottom: 0;
 		color: var(--ink-soft);
 	}
+
 	@media (max-width: 720px) {
-		.resume-section {
+		.resume-unlocked :global(.resume-section) {
 			grid-template-columns: 1fr;
 		}
-		.resume-item header {
+
+		.resume-unlocked :global(.resume-item header) {
 			display: block;
 		}
-		.resume-item header span {
+
+		.resume-unlocked :global(.resume-item header span) {
 			display: block;
 			margin-top: 0.25rem;
 			text-align: left;
 		}
-		.resume-actions,
-		.resume-actions :global(.action-links) {
+
+		.resume-unlocked :global(.resume-actions) {
+			align-items: flex-start;
+		}
+
+		.resume-unlocked :global(.action-links) {
 			justify-content: flex-start;
+		}
+	}
+
+	@media print {
+		:global(html),
+		:global(body) {
+			background: #ffffff !important;
+			color: #111827 !important;
+		}
+
+		:global(.site-header),
+		:global(.site-footer),
+		.resume-gate,
+		.resume-unlocked :global(.resume-actions) {
+			display: none !important;
+		}
+
+		.resume-unlocked :global(.resume-print-contact) {
+			display: block;
+			margin: 0.75rem 0 1.25rem;
+			color: #374151;
+			font-family: var(--mono);
+			font-size: 0.78rem;
+		}
+
+		.resume-unlocked :global(.resume-section) {
+			grid-template-columns: 10rem 1fr;
+			gap: 1rem 2rem;
+			padding-block: 1.25rem;
+			border-color: #d1d5db;
+		}
+
+		.resume-unlocked :global(.resume-item + .resume-item) {
+			margin-top: 1rem;
+			padding-top: 1rem;
+			border-color: #e5e7eb;
+		}
+
+		.resume-unlocked :global(.resume-item header p),
+		.resume-unlocked :global(.resume-item header span),
+		.resume-unlocked :global(.skill-grid p),
+		.resume-unlocked :global(.resume-unlocked__summary) {
+			color: #374151 !important;
 		}
 	}
 </style>

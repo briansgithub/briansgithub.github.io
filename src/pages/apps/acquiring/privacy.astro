@@ -1,5 +1,7 @@
 ---
 import ContentLayout from '../../../layouts/ContentLayout.astro';
+import ProtectedContact from '../../../components/ProtectedContact.astro';
+import { site } from '../../../data/site';
 
 const headings = [
 	{ depth: 2, slug: 'scope', text: 'About this policy' },
@@ -26,7 +28,13 @@ const headings = [
 		the Android and iOS apps, including their beta releases distributed through Google Play testing
 		and Apple TestFlight, and support for those apps. It does not replace the policies of services
 		you choose to visit. For questions, contact
-		<a href="mailto:bellsworth137@gmail.com">bellsworth137@gmail.com</a>.
+		<ProtectedContact
+			email={site.privacyEmail}
+			label="the developer email address"
+			title="Acquiring support email"
+			inline
+			noscriptFallback
+		/>.
 	</p>
 	<p>
 		The app does not require an Acquiring account. It has no advertising SDK, third-party analytics
@@ -140,11 +148,17 @@ const headings = [
 
 	<h2 id="support">Support and privacy requests</h2>
 	<p>
-		If you email <a href="mailto:bellsworth137@gmail.com">bellsworth137@gmail.com</a>, the developer
-		receives your email address and whatever message, screenshots, or other information you choose
-		to send. Email is handled through Gmail. This information is used to respond to your request,
-		investigate problems, and maintain the app, not for advertising. Please do not send passwords,
-		sensitive personal information, or voice recordings.
+		If you email
+		<ProtectedContact
+			email={site.privacyEmail}
+			label="the developer support address"
+			title="Acquiring support email"
+			inline
+			noscriptFallback
+		/>, the developer receives your email address and whatever message, screenshots, or other
+		information you choose to send. Email is handled through Gmail. This information is used to
+		respond to your request, investigate problems, and maintain the app, not for advertising. Please
+		do not send passwords, sensitive personal information, or voice recordings.
 	</p>
 	<p>
 		Support correspondence and TestFlight feedback are retained only as needed to handle the
@@ -170,8 +184,14 @@ const headings = [
 	</p>
 	<p>
 		If you believe a child has sent personal information to the developer, contact
-		<a href="mailto:bellsworth137@gmail.com">bellsworth137@gmail.com</a> to request review and deletion.
-		Do not include more information about the child than is needed to identify the relevant message.
+		<ProtectedContact
+			email={site.privacyEmail}
+			label="the developer email address"
+			title="Acquiring support email"
+			inline
+			noscriptFallback
+		/> to request review and deletion. Do not include more information about the child than is needed
+		to identify the relevant message.
 	</p>
 
 	<h2 id="choices">Your choices and deletion</h2>

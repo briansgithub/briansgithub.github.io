@@ -2,6 +2,8 @@
 import type { MarkdownHeading } from 'astro';
 import BaseLayout from './BaseLayout.astro';
 import PlaceholderBadge from '../components/PlaceholderBadge.astro';
+import ProtectedExternalLink from '../components/ProtectedExternalLink.astro';
+import { isGithubUrl } from '../utils/content';
 
 interface Props {
 	title: string;
@@ -53,9 +55,23 @@ const hasToc = tocHeadings.length >= 3;
 			{
 				links.length > 0 && (
 					<nav class="article-header__links" aria-label="Project links">
-						{links.map((link) => (
-							<a href={link.href}>{link.label} ↗</a>
-						))}
+						{links.map((link) =>
+							isGithubUrl(link.href) ? (
+								<ProtectedExternalLink
+									href={link.href}
+									ariaLabel={`${link.label} (opens external link)`}
+								>
+									{link.label} ↗
+								</ProtectedExternalLink>
+							) : (
+								<a
+									href={link.href}
+									rel={/^https?:\/\//i.test(link.href) ? 'noopener noreferrer nofollow' : undefined}
+								>
+									{link.label} ↗
+								</a>
+							),
+						)}
 					</nav>
 				)
 			}
@@ -101,7 +117,8 @@ const hasToc = tocHeadings.length >= 3;
 		margin: 1.6rem 0 0;
 	}
 
-	.article-header__links a {
+	.article-header__links a,
+	.article-header__links :global(button) {
 		display: inline-flex;
 		align-items: center;
 		padding: 0.55rem 1rem;
@@ -112,9 +129,11 @@ const hasToc = tocHeadings.length >= 3;
 		font-size: 0.95rem;
 		font-weight: 600;
 		text-decoration: none;
+		cursor: pointer;
 	}
 
-	.article-header__links a:hover {
+	.article-header__links a:hover,
+	.article-header__links :global(button:hover) {
 		background: color-mix(in srgb, var(--accent) 26%, var(--surface));
 	}
 

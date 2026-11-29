@@ -2,7 +2,7 @@
 
 A static personal site for writing, projects, book notes, quotations, and a CV. It is built with Astro, authored primarily in Markdown, and deployed to `bellsworth.dev` with GitHub Pages.
 
-`site.preview` is off in `src/data/site.ts`, so placeholder entries stay hidden and pages are eligible for search indexing. See [CONTENT_GUIDE.md](CONTENT_GUIDE.md) for remaining scaffold content that still lives at unused collection URLs.
+`site.preview` is off in `src/data/site.ts`, so placeholder entries stay hidden. All pages carry unconditional `noindex`/`noai` anti-crawling directives, sitemap and RSS generation are disabled, contact/profile links are click-gated, and `/resume/` unlocks an AES-256-GCM encrypted vault (`npm run resume:seal`) via access code or `#code` magic link. See [CONTENT_GUIDE.md](CONTENT_GUIDE.md) for remaining scaffold content that still lives at unused collection URLs.
 
 Working on this repository with an AI agent? Start from [AGENTS.md](AGENTS.md).
 
@@ -45,7 +45,7 @@ The full creator workflow is in `personal-website-authoring-tools/docs/CONTENT_G
 `content:*` and `media:import` helpers never use Git; only Review and Publish may stage, commit, and
 push after its review and confirmation gates.
 
-Live identity and CV fields are in `src/data/site.ts` and `src/data/resume.ts`. The Home and CV Markdown files are writing worksheets; `pages/about.md` supplies the About copy rendered on the homepage.
+Live identity fields are in `src/data/site.ts`. Plaintext résumé JSON and PDF live locally in Git-ignored `src/content/_drafts/resume/` and are sealed into `src/data/resume.vault.json` and `public/files/resume-pdf.enc` with `npm run resume:seal`. The Home and CV Markdown files are writing worksheets; `pages/about.md` supplies the About copy rendered on the homepage.
 
 ## Import an image
 
@@ -82,6 +82,6 @@ The history budget is the one to respect. A large file committed once counts aga
 - Camera RAW and editing sources, all video and audio, and all archives are refused outright, including when smuggled in as base64 `data:` URIs.
 - Git LFS is intentionally not used because GitHub Pages does not support it for published assets.
 
-Enable the versioned hooks once per clone with `npm run setup:hooks`. They are a fast local safety net and are bypassable, so GitHub Actions repeats every check on pull requests and on `main`, then smoke-tests the deployed `/`, `/robots.txt`, `/rss.xml`, and `/sitemap-index.xml`.
+Enable the versioned hooks once per clone with `npm run setup:hooks`. They are a fast local safety net and are bypassable, so GitHub Actions repeats every check on pull requests and on `main`, then smoke-tests the deployed `/`, `/robots.txt`, and `/apps/acquiring/privacy/`.
 
 The repository uses `main` and is configured for GitHub Pages deployment.
