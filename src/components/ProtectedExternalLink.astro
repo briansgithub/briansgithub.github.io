@@ -1,0 +1,22 @@
+---
+import { encodeProtectedPayload } from '../utils/obfuscate';
+
+interface Props {
+	href: string;
+	label?: string;
+	ariaLabel?: string;
+	class?: string;
+}
+
+const { href, label, ariaLabel, class: className } = Astro.props;
+const payload = encodeProtectedPayload(href);
+---
+
+<button
+	type="button"
+	class:list={['protected-trigger', className]}
+	data-ext-payload={payload}
+	aria-label={ariaLabel}
+>
+	<slot>{label}</slot>
+</button>

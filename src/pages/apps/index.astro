@@ -84,7 +84,7 @@ const groups = groupDefinitions
 											href: app.url,
 											variant: 'primary' as const,
 										},
-										...(github ? [{ label: 'GitHub', href: github }] : []),
+										...(github ? [{ label: 'GitHub', href: github, protected: true }] : []),
 										{ label: 'Write-up', href: writeup },
 									];
 									return (
@@ -94,7 +94,9 @@ const groups = groupDefinitions
 												<span>{project.data.year}</span>
 											</div>
 											<h3>
-												<a href={app.url}>{project.data.title}</a>
+												<a href={app.url} rel="noopener noreferrer nofollow">
+													{project.data.title}
+												</a>
 											</h3>
 											<p>{project.data.summary}</p>
 											{app.note && <small>{app.note}</small>}

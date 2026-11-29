@@ -1,4 +1,53 @@
-User-agent: *
-Allow: /
+# Automated scraping, indexing, and AI training crawlers are disallowed.
+#
+# Two-phase de-indexing:
+# - Phase 1 (active): AI/archive/SEO crawlers plus /resume/ and /files/ are
+#   disallowed immediately, while general search engines may briefly fetch HTML
+#   to process <meta name="robots" content="noindex"> and HTTP X-Robots-Tag.
+# - Phase 2 (once `site:bellsworth.dev` returns 0 results in Google and Bing):
+#   replace the final User-agent: * block with:
+#     User-agent: *
+#     Disallow: /
+#     Allow: /apps/acquiring/privacy/
 
-Sitemap: https://bellsworth.dev/sitemap-index.xml
+User-agent: GPTBot
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: ClaudeBot
+User-agent: Claude-Web
+User-agent: anthropic-ai
+User-agent: Google-Extended
+User-agent: CCBot
+User-agent: Bytespider
+User-agent: Amazonbot
+User-agent: Meta-ExternalAgent
+User-agent: Meta-ExternalFetcher
+User-agent: FacebookBot
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+User-agent: Applebot-Extended
+User-agent: Diffbot
+User-agent: Cohere-ai
+User-agent: cohere-training-data-crawler
+User-agent: YouBot
+User-agent: DuckAssistBot
+User-agent: ImagesiftBot
+User-agent: Omgilibot
+User-agent: Omgili
+User-agent: Timpibot
+User-agent: Webz.io
+User-agent: AhrefsBot
+User-agent: SemrushBot
+User-agent: MJ12bot
+User-agent: DotBot
+User-agent: BLEXBot
+User-agent: DataForSeoBot
+User-agent: Scrapy
+User-agent: ia_archiver
+User-agent: archive.org_bot
+Disallow: /
+
+User-agent: *
+Disallow: /resume/
+Disallow: /files/
+Allow: /apps/acquiring/privacy/

@@ -41,7 +41,7 @@
 	},
 	"extensions": {
 		"images": [".avif", ".gif", ".jpeg", ".jpg", ".png", ".svg", ".webp"],
-		"documents": [".pdf"],
+		"documents": [".pdf", ".enc"],
 		"models": [".stl"],
 		"html": [".htm", ".html"],
 		"scriptsAndStyles": [".css", ".js", ".mjs"],

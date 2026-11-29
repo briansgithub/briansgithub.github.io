@@ -88,20 +88,21 @@ function markdownTargets(contents) {
 }
 
 function htmlTargets(contents) {
+	const scrubbed = contents.replace(/(<script\b[^>]*>)[\s\S]*?(<\/script>)/gi, '$1$2');
 	const found = [];
 	const simple = /\b(?:href|src)\s*=\s*["']([^"']+)["']/gi;
 	let match;
-	while ((match = simple.exec(contents))) found.push(cleanTarget(match[1]));
+	while ((match = simple.exec(scrubbed))) found.push(cleanTarget(match[1]));
 
 	const srcset = /\bsrcset\s*=\s*["']([^"']+)["']/gi;
-	while ((match = srcset.exec(contents))) {
+	while ((match = srcset.exec(scrubbed))) {
 		for (const candidate of match[1].split(',')) {
 			found.push(cleanTarget(candidate.trim().split(/\s+/, 1)[0]));
 		}
 	}
 
 	const cssUrl = /\burl\(\s*["']?([^)'"\s]+)["']?\s*\)/gi;
-	while ((match = cssUrl.exec(contents))) found.push(cleanTarget(match[1]));
+	while ((match = cssUrl.exec(scrubbed))) found.push(cleanTarget(match[1]));
 	return found;
 }
 

@@ -3,6 +3,8 @@ import { Image } from 'astro:assets';
 import '../styles/global.css';
 import { navigation, site } from '../data/site';
 import brandMark from '../assets/images/brand/be-monogram.webp';
+import ProtectedContact from '../components/ProtectedContact.astro';
+import ProtectedExternalLink from '../components/ProtectedExternalLink.astro';
 
 interface Props {
 	title?: string;
@@ -10,10 +12,8 @@ interface Props {
 	placeholder?: boolean;
 }
 
-const { title = site.title, description = site.description, placeholder = false } = Astro.props;
+const { title = site.title, description = site.description } = Astro.props;
 const pageTitle = title === site.title ? title : `${title} — ${site.name}`;
-const canonical = new URL(Astro.url.pathname, site.url);
-const noIndex = site.preview || placeholder;
 const tagline = 'tagline' in site ? String((site as { tagline?: string }).tagline ?? '') : '';
 type NavigationItem = (typeof navigation)[number] & { matchPrefixes?: readonly string[] };
 ---
@@ -23,11 +23,16 @@ type NavigationItem = (typeof navigation)[number] & { matchPrefixes?: readonly s
 	<head>
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
-		<meta name="generator" content={Astro.generator} />
 		<meta name="description" content={description} />
 		<meta name="theme-color" content="#0b0e14" />
-		{noIndex && <meta name="robots" content="noindex, nofollow" />}
-		<link rel="canonical" href={canonical} />
+		<meta
+			name="robots"
+			content="noindex, nofollow, noarchive, nosnippet, noimageindex, max-snippet:0, max-image-preview:none, noai, noimageai"
+		/>
+		<meta name="googlebot" content="noindex, nofollow, noarchive, nosnippet, noimageindex" />
+		<meta name="bingbot" content="noindex, nofollow, noarchive, nosnippet" />
+		<meta name="tdm-reservation" content="1" />
+		<meta name="referrer" content="no-referrer" />
 		<link
 			rel="preload"
 			href="/fonts/ibm-plex-sans-latin-400-normal.woff2"
@@ -44,12 +49,6 @@ type NavigationItem = (typeof navigation)[number] & { matchPrefixes?: readonly s
 		/>
 		<link rel="icon" href="/favicon.ico" sizes="any" />
 		<link rel="apple-touch-icon" href={brandMark.src} />
-		<link rel="alternate" type="application/rss+xml" title={site.title} href="/rss.xml" />
-		<meta property="og:type" content="website" />
-		<meta property="og:title" content={pageTitle} />
-		<meta property="og:description" content={description} />
-		<meta property="og:url" content={canonical} />
-		<meta name="twitter:card" content="summary" />
 		<title>{pageTitle}</title>
 	</head>
 	<body>
@@ -92,16 +91,18 @@ type NavigationItem = (typeof navigation)[number] & { matchPrefixes?: readonly s
 							})
 						}
 					</ul>
-					<ul class="primary-nav__utility" aria-label="Contact and subscription">
-						<li><a href={`mailto:${site.email}`}>Email</a></li>
-						<li><a href="/rss.xml">RSS feed</a></li>
+					<ul class="primary-nav__utility" aria-label="Contact">
+						<li>
+							<ProtectedContact email={site.email} label="Email" title={`Email ${site.name}`} />
+						</li>
 					</ul>
 				</nav>
 				<div class="site-header__links" aria-label="Social and contact links">
-					<a
+					<ProtectedContact
 						class="site-header__link--secondary"
-						href={`mailto:${site.email}`}
-						aria-label={`Email ${site.name}`}
+						email={site.email}
+						ariaLabel={`Reveal email for ${site.name}`}
+						title={`Email ${site.name}`}
 					>
 						<svg
 							viewBox="0 0 24 24"
@@ -115,8 +116,8 @@ type NavigationItem = (typeof navigation)[number] & { matchPrefixes?: readonly s
 							<rect x="3" y="5" width="18" height="14" rx="2"></rect>
 							<path d="m3 7 9 6 9-6"></path>
 						</svg>
-					</a>
-					<a href={site.github} rel="me" aria-label="GitHub">
+					</ProtectedContact>
+					<ProtectedExternalLink href={site.github} ariaLabel="GitHub (opens external link)">
 						<svg
 							viewBox="0 0 24 24"
 							fill="none"
@@ -130,10 +131,13 @@ type NavigationItem = (typeof navigation)[number] & { matchPrefixes?: readonly s
 								d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"
 							></path>
 						</svg>
-					</a>
+					</ProtectedExternalLink>
 					{
 						site.linkedin && (
-							<a href={site.linkedin} rel="me" aria-label="LinkedIn">
+							<ProtectedExternalLink
+								href={site.linkedin}
+								ariaLabel="LinkedIn (opens external link)"
+							>
 								<svg
 									viewBox="0 0 24 24"
 									fill="none"
@@ -147,12 +151,15 @@ type NavigationItem = (typeof navigation)[number] & { matchPrefixes?: readonly s
 									<rect x="2" y="9" width="4" height="12" />
 									<circle cx="4" cy="4" r="2" />
 								</svg>
-							</a>
+							</ProtectedExternalLink>
 						)
 					}
 					{
 						site.instagram && (
-							<a href={site.instagram} rel="me" aria-label="Instagram">
+							<ProtectedExternalLink
+								href={site.instagram}
+								ariaLabel="Instagram (opens external link)"
+							>
 								<svg
 									viewBox="0 0 24 24"
 									fill="none"
@@ -166,24 +173,9 @@ type NavigationItem = (typeof navigation)[number] & { matchPrefixes?: readonly s
 									<path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
 									<line x1="17.5" y1="6.5" x2="17.5" y2="6.5" />
 								</svg>
-							</a>
+							</ProtectedExternalLink>
 						)
 					}
-					<a class="site-header__link--secondary" href="/rss.xml" aria-label="RSS Feed">
-						<svg
-							viewBox="0 0 24 24"
-							fill="none"
-							stroke="currentColor"
-							stroke-width="2"
-							stroke-linecap="round"
-							stroke-linejoin="round"
-							aria-hidden="true"
-						>
-							<path d="M4 11a9 9 0 0 1 9 9"></path>
-							<path d="M4 4a16 16 0 0 1 16 16"></path>
-							<circle cx="5" cy="19" r="1" fill="currentColor" stroke="none"></circle>
-						</svg>
-					</a>
 				</div>
 			</div>
 		</header>
@@ -193,12 +185,6 @@ type NavigationItem = (typeof navigation)[number] & { matchPrefixes?: readonly s
 		<footer class="site-footer">
 			<div class="shell site-footer__inner">
 				<p>
-					<!--
-					<span class="site-footer__disclaimer">
-						All written content is my own, unassisted work
-					</span>
-					<span aria-hidden="true"> · </span>
-					-->
 					{site.preview && <span class="preview-badge">Preview</span>}
 					{' '}
 					© {new Date().getFullYear()}
@@ -207,5 +193,41 @@ type NavigationItem = (typeof navigation)[number] & { matchPrefixes?: readonly s
 				</p>
 			</div>
 		</footer>
+		<dialog
+			id="protected-contact-dialog"
+			class="contact-dialog"
+			aria-labelledby="protected-contact-title"
+		>
+			<div class="contact-dialog__panel">
+				<div class="contact-dialog__header">
+					<h2 id="protected-contact-title" data-contact-heading>Contact email</h2>
+					<button
+						type="button"
+						class="contact-dialog__close"
+						data-contact-close
+						aria-label="Close contact dialog"
+					>
+						×
+					</button>
+				</div>
+				<p class="contact-dialog__address" data-contact-address></p>
+				<div class="contact-dialog__actions">
+					<button
+						type="button"
+						class="contact-dialog__button contact-dialog__button--primary"
+						data-contact-copy
+					>
+						Copy address
+					</button>
+					<button type="button" class="contact-dialog__button" data-contact-mail>
+						Open mail app
+					</button>
+				</div>
+				<p class="contact-dialog__status" data-contact-status role="status" aria-live="polite"></p>
+			</div>
+		</dialog>
+		<script>
+			import '../scripts/protected-actions';
+		</script>
 	</body>
 </html>
