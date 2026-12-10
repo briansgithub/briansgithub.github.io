@@ -116,6 +116,6 @@ test('robots.txt blocks AI crawlers and omits sitemap advertisements', async () 
 	assert.equal(/^\s*Sitemap:/im.test(robots), false);
 	assert.match(robots, /User-agent:\s*GPTBot/i);
 	assert.match(robots, /User-agent:\s*ClaudeBot/i);
-	assert.match(robots, /Disallow:\s*\/resume\//i);
-	assert.match(robots, /Disallow:\s*\/files\//i);
+	assert.match(robots, /User-agent:\s*\*[\s\S]*Disallow:\s*\/\s*$/im);
+	assert.match(robots, /Allow:\s*\/apps\/acquiring\/privacy\//i);
 });

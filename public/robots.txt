@@ -1,14 +1,8 @@
 # Automated scraping, indexing, and AI training crawlers are disallowed.
 #
-# Two-phase de-indexing:
-# - Phase 1 (active): AI/archive/SEO crawlers plus /resume/ and /files/ are
-#   disallowed immediately, while general search engines may briefly fetch HTML
-#   to process <meta name="robots" content="noindex"> and HTTP X-Robots-Tag.
-# - Phase 2 (once `site:bellsworth.dev` returns 0 results in Google and Bing):
-#   replace the final User-agent: * block with:
-#     User-agent: *
-#     Disallow: /
-#     Allow: /apps/acquiring/privacy/
+# Phase 2 (active): search indexes are clear, so all automated crawlers are
+# disallowed site-wide while keeping /apps/acquiring/privacy/ reachable for
+# Google Play and Apple TestFlight compliance checks.
 
 User-agent: GPTBot
 User-agent: OAI-SearchBot
@@ -48,6 +42,5 @@ User-agent: archive.org_bot
 Disallow: /
 
 User-agent: *
-Disallow: /resume/
-Disallow: /files/
+Disallow: /
 Allow: /apps/acquiring/privacy/
