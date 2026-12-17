@@ -10,11 +10,9 @@ export const site = {
 	url: 'https://bellsworth.dev',
 	language: 'en-US',
 	github: 'https://github.com/briansgithub',
-	// Once Cloudflare Email Routing is active, switch these to forwarding aliases
-	// (e.g. 'contact@bellsworth.dev' and 'acquiring@bellsworth.dev') so your
-	// personal Gmail address never appears in source or encoded contact payloads.
-	email: 'bellsworth137@gmail.com',
-	privacyEmail: 'bellsworth137@gmail.com',
+	// Cloudflare Email Routing forwarding aliases (personal Gmail stays out of source/payloads).
+	email: 'contact@bellsworth.dev',
+	privacyEmail: 'acquiring@bellsworth.dev',
 	linkedin: 'https://www.linkedin.com/in/brian-ellsworth/',
 	instagram: 'https://www.instagram.com/bellsworth137/',
 	preview: false,
